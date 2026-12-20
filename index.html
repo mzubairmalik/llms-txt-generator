@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>llms.txt Generator &amp; Validator — FreeOpenSourceTools.com</title>
+  <meta name="description" content="Free offline llms.txt generator and validator. Build standards-compliant llms.txt files for AI crawlers and validate existing files for H1, blockquote summary, H2 sections, and Markdown links.">
+  <style>
+    :root {
+      --navy: #0F2A44;
+      --navy-dark: #0A1E31;
+      --teal: #0E7490;
+      --teal-dark: #0B5E75;
+      --teal-soft: #ECFEFF;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #CBD5E1;
+      --border-light: #E2E8F0;
+      --text: #0F172A;
+      --muted: #475569;
+      --success-bg: #ECFDF5;
+      --success-text: #065F46;
+      --success-border: #A7F3D0;
+      --warn-bg: #FFFBEB;
+      --warn-text: #92400E;
+      --warn-border: #FDE68A;
+      --err-bg: #FEF2F2;
+      --err-text: #991B1B;
+      --err-border: #FECACA;
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(15, 42, 68, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--teal);
+      text-decoration: none;
+    }
+
+    a:hover, a:focus-visible {
+      text-decoration: underline;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--teal);
+      outline-offset: 2px;
+    }
+
+    .site-header {
+      background: linear-gradient(135deg, var(--navy) 0%, #163B5E 60%, var(--teal) 100%);
+      color: #FFFFFF;
+      padding: 2rem 1.25rem 2.25rem;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .brand-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.9rem;
+    }
+
+    .brand-link {
+      color: #E0F2FE;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #FFFFFF;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .site-header h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.65rem, 3vw, 2.25rem);
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .site-header p {
+      margin: 0;
+      color: #E2E8F0;
+      max-width: 740px;
+      font-size: 1rem;
+    }
+
+    main {
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 2px solid var(--border-light);
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 0.75rem 1.25rem;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      border-radius: 6px 6px 0 0;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--navy);
+      background: #F1F5F9;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--teal);
+      border-bottom-color: var(--teal);
+      background: var(--teal-soft);
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--navy);
+      margin-bottom: 0.35rem;
+    }
+
+    .hint {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      padding: 0.62rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--text);
+      background: #FFFFFF;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(14, 116, 144, 0.14);
+      outline: none;
+    }
+
+    textarea.code-area {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      min-height: 360px;
+      resize: vertical;
+      background: #0B1929;
+      color: #F1F5F9;
+      border-color: #1E3A5F;
+      padding: 0.9rem;
+    }
+
+    textarea.validator-area {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      min-height: 290px;
+      resize: vertical;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.58rem 1rem;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--teal);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--teal-dark);
+    }
+
+    .btn-navy {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .btn-navy:hover {
+      background: var(--navy-dark);
+    }
+
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--navy);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover {
+      background: #F1F5F9;
+      border-color: var(--navy);
+    }
+
+    .btn-danger {
+      background: #FFFFFF;
+      color: var(--err-text);
+      border-color: var(--err-border);
+      padding: 0.35rem 0.65rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-danger:hover {
+      background: var(--err-bg);
+    }
+
+    .btn-sm {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.82rem;
+    }
+
+    .section-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #F8FAFC;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .section-card-head {
+      display: flex;
+      gap: 0.6rem;
+      align-items: flex-end;
+      margin-bottom: 0.85rem;
+    }
+
+    .section-card-head .form-group {
+      flex: 1;
+      margin-bottom: 0;
+    }
+
+    .link-item {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 7px;
+      padding: 0.75rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .link-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 0.6rem;
+      margin-bottom: 0.55rem;
+    }
+
+    @media (max-width: 600px) {
+      .link-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .link-item-footer {
+      display: flex;
+      gap: 0.6rem;
+      align-items: flex-end;
+    }
+
+    .link-item-footer .form-group {
+      flex: 1;
+      margin-bottom: 0;
+    }
+
+    .output-panel {
+      position: sticky;
+      top: 1rem;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--navy);
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+
+    .status-toast {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--success-text);
+      min-height: 1.25rem;
+    }
+
+    .val-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      margin-bottom: 1rem;
+    }
+
+    .val-summary.valid {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .val-summary.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .val-summary.invalid {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .val-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .val-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .val-item {
+      padding: 0.65rem 0.85rem;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      border-left: 4px solid transparent;
+    }
+
+    .val-item.err {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border-left-color: #DC2626;
+    }
+
+    .val-item.warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-left-color: #D97706;
+    }
+
+    .val-item.pass {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-left-color: #059669;
+    }
+
+    .val-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-right: 0.45rem;
+    }
+
+    .section-heading {
+      margin: 0 0 0.85rem;
+      font-size: 1.3rem;
+      color: var(--navy);
+      border-bottom: 2px solid var(--teal-soft);
+      padding-bottom: 0.4rem;
+    }
+
+    .guide-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-top: 0.75rem;
+    }
+
+    .guide-step {
+      background: #F8FAFC;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+
+    .guide-step h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1rem;
+      color: var(--teal);
+    }
+
+    .guide-step p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    details {
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.65rem;
+      background: #FFFFFF;
+    }
+
+    details[open] {
+      border-color: var(--teal);
+    }
+
+    summary {
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-size: 1.2rem;
+      color: var(--teal);
+      font-weight: 700;
+    }
+
+    details[open] summary::after {
+      content: "\2212";
+    }
+
+    details p {
+      margin: 0.65rem 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .embed-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      background: var(--teal-soft);
+      border: 1px solid #A5F3FC;
+      border-radius: var(--radius);
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .embed-info h2 {
+      margin: 0 0 0.25rem;
+      font-size: 1.1rem;
+      color: var(--navy);
+    }
+
+    .embed-info p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .embed-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 0.75rem;
+    }
+
+    .embed-height-wrap {
+      width: 130px;
+    }
+
+    .embed-height-wrap label {
+      font-size: 0.78rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .site-footer {
+      background: var(--navy);
+      color: #CBD5E1;
+      padding: 1.75rem 1.25rem;
+      font-size: 0.88rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .site-footer a {
+      color: #67E8F9;
+      font-weight: 600;
+    }
+
+    code {
+      background: #F1F5F9;
+      color: var(--navy);
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.86em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="brand-bar">
+        <a class="brand-link" href="https://freeopensourcetools.com/" target="_blank" rel="noopener">FreeOpenSourceTools.com</a>
+        <span class="badge-pill">100% Client-Side &bull; Works Offline</span>
+      </div>
+      <h1>llms.txt Generator &amp; Validator</h1>
+      <p>Create a standards-compliant <code>llms.txt</code> file to guide AI crawlers and language models through your site, or validate an existing file for structure, headings, and Markdown link syntax.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card" aria-label="llms.txt Generator and Validator Tool">
+      <div class="tabs" role="tablist" aria-label="Tool mode">
+        <button type="button" class="tab-btn" id="tab-generator" role="tab" aria-selected="true" aria-controls="panel-generator">Generator</button>
+        <button type="button" class="tab-btn" id="tab-validator" role="tab" aria-selected="false" aria-controls="panel-validator">Validator</button>
+      </div>
+
+      <!-- GENERATOR PANEL -->
+      <div id="panel-generator" class="tab-panel" role="tabpanel" aria-labelledby="tab-generator">
+        <div class="grid-2">
+          <div>
+            <div class="btn-row" style="margin-bottom: 1rem;">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-load-example">Load Example</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-clear-form">Clear Form</button>
+            </div>
+
+            <div class="form-group">
+              <label for="site-name">Site or Project Name (H1) *</label>
+              <input type="text" id="site-name" placeholder="e.g., FreeOpenSourceTools.com" autocomplete="off">
+              <span class="hint">Rendered as the required top-level <code># Heading</code>.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="site-summary">Short Summary (Blockquote)</label>
+              <textarea id="site-summary" rows="2" placeholder="e.g., A curated directory of free, privacy-first, open-source web utilities and developer tools."></textarea>
+              <span class="hint">Rendered as a Markdown <code>&gt; blockquote</code> immediately below the H1.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="site-details">Additional Context (Optional)</label>
+              <textarea id="site-details" rows="2" placeholder="Optional extra notes for LLMs (e.g., preferred citation format, licensing, or audience)."></textarea>
+            </div>
+
+            <div class="panel-header" style="margin-top: 1.25rem;">
+              <h2 class="panel-title">Sections (H2) &amp; Links</h2>
+              <button type="button" class="btn btn-navy btn-sm" id="btn-add-section">+ Add Section</button>
+            </div>
+
+            <div id="sections-container" aria-live="polite"></div>
+          </div>
+
+          <div class="output-panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Generated <code>llms.txt</code></h2>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-copy-output">Copy</button>
+                <button type="button" class="btn btn-navy btn-sm" id="btn-download-output">Download llms.txt</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-send-validator">Validate</button>
+              </div>
+            </div>
+
+            <label for="llms-output" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Generated llms.txt content</label>
+            <textarea id="llms-output" class="code-area" readonly spellcheck="false"></textarea>
+
+            <div class="meta-strip" id="output-stats"></div>
+            <div class="status-toast" id="copy-status" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VALIDATOR PANEL -->
+      <div id="panel-validator" class="tab-panel" role="tabpanel" aria-labelledby="tab-validator" hidden>
+        <div class="grid-2">
+          <div>
+            <div class="panel-header">
+              <label for="validator-input" style="margin-bottom:0;">Paste your <code>llms.txt</code> content</label>
+              <div class="btn-row">
+                <button type="button" class="btn btn-outline btn-sm" id="btn-val-from-gen">Import from Generator</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-val-sample">Load Sample</button>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-val-clear">Clear</button>
+              </div>
+            </div>
+            <textarea id="validator-input" class="validator-area" spellcheck="false" placeholder="# My Site&#10;&#10;&gt; Short summary of your site for AI models.&#10;&#10;## Documentation&#10;&#10;- [Getting Started](https://example.com/docs): Core setup guide"></textarea>
+            <div class="btn-row" style="margin-top: 0.75rem;">
+              <button type="button" class="btn btn-primary" id="btn-run-validate">Validate llms.txt</button>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="panel-title" style="margin-bottom: 0.65rem;">Validation Report</h2>
+            <div id="validator-results" aria-live="polite">
+              <p style="color: var(--muted); font-size: 0.92rem; margin-top: 0;">Paste an <code>llms.txt</code> file and click <strong>Validate llms.txt</strong> to check H1 heading, blockquote summary, H2 sections, and Markdown link formatting.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EMBED SECTION -->
+    <section class="embed-box" aria-label="Embed this tool">
+      <div class="embed-info">
+        <h2>Embed This Tool on Your Website</h2>
+        <p>Copy a responsive iframe snippet with attribution to FreeOpenSourceTools.com.</p>
+        <div class="status-toast" id="embed-status" role="status" aria-live="polite"></div>
+      </div>
+      <div class="embed-controls">
+        <div class="embed-height-wrap">
+          <label for="embed-height">Height (400–2000 px)</label>
+          <input type="number" id="embed-height" value="850" min="400" max="2000" step="50">
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-embed-copy">Embed this tool</button>
+      </div>
+    </section>
+
+    <!-- SHORT GUIDE SECTION -->
+    <section class="card" aria-labelledby="guide-heading">
+      <h2 id="guide-heading" class="section-heading">Quick Guide: How to Create &amp; Deploy <code>llms.txt</code></h2>
+      <p style="margin-top: 0; color: var(--muted);">The <code>/llms.txt</code> standard gives AI assistants and answer engines a clean, Markdown-formatted index of your most important pages—without forcing them to parse navigation bars, scripts, or ads.</p>
+      <div class="guide-steps">
+        <div class="guide-step">
+          <h3>1. Define Identity &amp; Summary</h3>
+          <p>Start with a single <code># H1</code> naming your site or project, followed by a concise <code>&gt; blockquote</code> summarizing what you offer.</p>
+        </div>
+        <div class="guide-step">
+          <h3>2. Organize Key Links under H2s</h3>
+          <p>Group your highest-value documentation, tools, or guides under <code>## H2</code> headings using <code>- [Title](URL): Description</code> format.</p>
+        </div>
+        <div class="guide-step">
+          <h3>3. Validate Syntax</h3>
+          <p>Switch to the Validator tab to verify that every URL is properly formatted, headings follow the spec, and no broken links or duplicates exist.</p>
+        </div>
+        <div class="guide-step">
+          <h3>4. Upload to Your Site Root</h3>
+          <p>Download <code>llms.txt</code> and upload it to your domain root (<code>https://yourdomain.com/llms.txt</code>) with UTF-8 plain text encoding.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ SECTION -->
+    <section class="card" aria-labelledby="faq-heading">
+      <h2 id="faq-heading" class="section-heading">Frequently Asked Questions</h2>
+
+      <details>
+        <summary>What is an llms.txt file?</summary>
+        <p><code>llms.txt</code> is a proposed Markdown file placed at the root of a website (<code>/llms.txt</code>) that provides a curated, machine-friendly overview and directory of key links for Large Language Models (LLMs) and AI search engines.</p>
+      </details>
+
+      <details>
+        <summary>How is llms.txt different from robots.txt or sitemap.xml?</summary>
+        <p><code>robots.txt</code> controls crawler access rules and <code>sitemap.xml</code> lists every indexable URL for search engines. <code>llms.txt</code> is curated specifically for AI context windows, highlighting concise summaries and priority Markdown or documentation links.</p>
+      </details>
+
+      <details>
+        <summary>What is the purpose of an "## Optional" section?</summary>
+        <p>Per the llms.txt specification, links placed under a <code>## Optional</code> heading signal secondary resources (such as changelogs or supplementary guides) that an AI agent may safely skip when context space is limited.</p>
+      </details>
+
+      <details>
+        <summary>Does this tool send my data to any server?</summary>
+        <p>No. Everything runs locally in your browser with zero external requests or third-party scripts, so it works completely offline.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>Released under the <strong>MIT License</strong>. Free to use, modify, and self-host.</div>
+      <div>Built for <a href="https://freeopensourcetools.com/llms-txt-generator/" target="_blank" rel="noopener">FreeOpenSourceTools.com</a></div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var PAGE_URL = 'https://freeopensourcetools.com/llms-txt-generator/';
+      var idCounter = 1;
+      function nextId() {
+        idCounter += 1;
+        return 'id_' + idCounter;
+      }
+
+      function clamp(value, min, max, fallback) {
+        var num = Number(value);
+        if (!Number.isFinite(num)) {
+          return fallback;
+        }
+        return Math.min(max, Math.max(min, Math.round(num)));
+      }
+
+      function copyText(text, onDone) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(function () {
+            onDone(true);
+          }).catch(function () {
+            fallbackCopy(text, onDone);
+          });
+        } else {
+          fallbackCopy(text, onDone);
+        }
+      }
+
+      function fallbackCopy(text, onDone) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (e) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        onDone(ok);
+      }
+
+      function showStatus(el, msg) {
+        el.textContent = msg;
+        clearTimeout(el._timer);
+        el._timer = setTimeout(function () {
+          el.textContent = '';
+        }, 3000);
+      }
+
+      // Tabs
+      var tabGenerator = document.getElementById('tab-generator');
+      var tabValidator = document.getElementById('tab-validator');
+      var panelGenerator = document.getElementById('panel-generator');
+      var panelValidator = document.getElementById('panel-validator');
+
+      function switchTab(mode) {
+        var isGen = mode === 'generator';
+        tabGenerator.setAttribute('aria-selected', String(isGen));
+        tabValidator.setAttribute('aria-selected', String(!isGen));
+        panelGenerator.hidden = !isGen;
+        panelValidator.hidden = isGen;
+      }
+
+      tabGenerator.addEventListener('click', function () { switchTab('generator'); });
+      tabValidator.addEventListener('click', function () { switchTab('validator'); });
+
+      // Generator State
+      var siteNameEl = document.getElementById('site-name');
+      var siteSummaryEl = document.getElementById('site-summary');
+      var siteDetailsEl = document.getElementById('site-details');
+      var sectionsContainer = document.getElementById('sections-container');
+      var outputEl = document.getElementById('llms-output');
+      var outputStatsEl = document.getElementById('output-stats');
+      var copyStatusEl = document.getElementById('copy-status');
+
+      var state = {
+        sections: []
+      };
+
+      function createLinkObj(title, url, description) {
+        return {
+          id: nextId(),
+          title: title || '',
+          url: url || '',
+          description: description || ''
+        };
+      }
+
+      function createSectionObj(title, links) {
+        return {
+          id: nextId(),
+          title: title || '',
+          links: links && links.length ? links : [createLinkObj('', '', '')]
+        };
+      }
+
+      function loadExampleData() {
+        siteNameEl.value = 'FreeOpenSourceTools.com';
+        siteSummaryEl.value = 'A curated directory of free, privacy-first, open-source web utilities, calculators, and developer tools that run entirely in the browser.';
+        siteDetailsEl.value = 'All tools are released under the MIT License and require no sign-up or external tracking.';
+        state.sections = [
+          createSectionObj('Core Tools', [
+            createLinkObj('llms.txt Generator & Validator', 'https://freeopensourcetools.com/llms-txt-generator/', 'Create and validate standards-compliant llms.txt files offline.'),
+            createLinkObj('Tools Directory', 'https://freeopensourcetools.com/', 'Browse all free open-source utilities by category.')
+          ]),
+          createSectionObj('Optional', [
+            createLinkObj('About & MIT License', 'https://freeopensourcetools.com/about/', 'Project mission, licensing details, and contribution guidelines.')
+          ])
+        ];
+        renderSections();
+        updateOutput();
+      }
+
+      function clearFormData() {
+        siteNameEl.value = '';
+        siteSummaryEl.value = '';
+        siteDetailsEl.value = '';
+        state.sections = [createSectionObj('Documentation', [createLinkObj('', '', '')])];
+        renderSections();
+        updateOutput();
+      }
+
+      function renderSections() {
+        sectionsContainer.innerHTML = '';
+
+        state.sections.forEach(function (sec, sIdx) {
+          var secCard = document.createElement('div');
+          secCard.className = 'section-card';
+
+          var head = document.createElement('div');
+          head.className = 'section-card-head';
+
+          var titleGroup = document.createElement('div');
+          titleGroup.className = 'form-group';
+
+          var secLabel = document.createElement('label');
+          var secInputId = 'sec-title-' + sec.id;
+          secLabel.setAttribute('for', secInputId);
+          secLabel.textContent = 'Section ' + (sIdx + 1) + ' Title (H2)';
+
+          var secInput = document.createElement('input');
+          secInput.type = 'text';
+          secInput.id = secInputId;
+          secInput.placeholder = 'e.g., Docs, Guides, or Optional';
+          secInput.value = sec.title;
+          secInput.addEventListener('input', function (e) {
+            sec.title = e.target.value;
+            updateOutput();
+          });
+
+          titleGroup.appendChild(secLabel);
+          titleGroup.appendChild(secInput);
+          head.appendChild(titleGroup);
+
+          var removeSecBtn = document.createElement('button');
+          removeSecBtn.type = 'button';
+          removeSecBtn.className = 'btn btn-danger';
+          removeSecBtn.textContent = 'Remove Section';
+          removeSecBtn.setAttribute('aria-label', 'Remove section ' + (sIdx + 1));
+          removeSecBtn.addEventListener('click', function () {
+            state.sections = state.sections.filter(function (item) { return item.id !== sec.id; });
+            renderSections();
+            updateOutput();
+          });
+          head.appendChild(removeSecBtn);
+          secCard.appendChild(head);
+
+          sec.links.forEach(function (lnk, lIdx) {
+            var linkBox = document.createElement('div');
+            linkBox.className = 'link-item';
+
+            var row1 = document.createElement('div');
+            row1.className = 'link-grid';
+
+            // Title field
+            var gTitle = document.createElement('div');
+            gTitle.className = 'form-group';
+            gTitle.style.marginBottom = '0';
+            var lTitle = document.createElement('label');
+            var lTitleId = 'lnk-title-' + lnk.id;
+            lTitle.setAttribute('for', lTitleId);
+            lTitle.textContent = 'Link Title';
+            var iTitle = document.createElement('input');
+            iTitle.type = 'text';
+            iTitle.id = lTitleId;
+            iTitle.placeholder = 'e.g., API Reference';
+            iTitle.value = lnk.title;
+            iTitle.addEventListener('input', function (e) {
+              lnk.title = e.target.value;
+              updateOutput();
+            });
+            gTitle.appendChild(lTitle);
+            gTitle.appendChild(iTitle);
+
+            // URL field
+            var gUrl = document.createElement('div');
+            gUrl.className = 'form-group';
+            gUrl.style.marginBottom = '0';
+            var lUrl = document.createElement('label');
+            var lUrlId = 'lnk-url-' + lnk.id;
+            lUrl.setAttribute('for', lUrlId);
+            lUrl.textContent = 'URL';
+            var iUrl = document.createElement('input');
+            iUrl.type = 'url';
+            iUrl.id = lUrlId;
+            iUrl.placeholder = 'https://example.com/docs';
+            iUrl.value = lnk.url;
+            iUrl.addEventListener('input', function (e) {
+              lnk.url = e.target.value;
+              updateOutput();
+            });
+            gUrl.appendChild(lUrl);
+            gUrl.appendChild(iUrl);
+
+            row1.appendChild(gTitle);
+            row1.appendChild(gUrl);
+            linkBox.appendChild(row1);
+
+            // Description + remove link
+            var row2 = document.createElement('div');
+            row2.className = 'link-item-footer';
+
+            var gDesc = document.createElement('div');
+            gDesc.className = 'form-group';
+            var lDesc = document.createElement('label');
+            var lDescId = 'lnk-desc-' + lnk.id;
+            lDesc.setAttribute('for', lDescId);
+            lDesc.textContent = 'Description (Optional)';
+            var iDesc = document.createElement('input');
+            iDesc.type = 'text';
+            iDesc.id = lDescId;
+            iDesc.placeholder = 'Brief note explaining what this page covers';
+            iDesc.value = lnk.description;
+            iDesc.addEventListener('input', function (e) {
+              lnk.description = e.target.value;
+              updateOutput();
+            });
+            gDesc.appendChild(lDesc);
+            gDesc.appendChild(iDesc);
+
+            var remLinkBtn = document.createElement('button');
+            remLinkBtn.type = 'button';
+            remLinkBtn.className = 'btn btn-danger';
+            remLinkBtn.textContent = 'Remove';
+            remLinkBtn.setAttribute('aria-label', 'Remove link ' + (lIdx + 1));
+            remLinkBtn.addEventListener('click', function () {
+              sec.links = sec.links.filter(function (item) { return item.id !== lnk.id; });
+              renderSections();
+              updateOutput();
+            });
+
+            row2.appendChild(gDesc);
+            row2.appendChild(remLinkBtn);
+            linkBox.appendChild(row2);
+
+            secCard.appendChild(linkBox);
+          });
+
+          var addLinkBtn = document.createElement('button');
+          addLinkBtn.type = 'button';
+          addLinkBtn.className = 'btn btn-outline btn-sm';
+          addLinkBtn.textContent = '+ Add Link';
+          addLinkBtn.addEventListener('click', function () {
+            sec.links.push(createLinkObj('', '', ''));
+            renderSections();
+            updateOutput();
+          });
+          secCard.appendChild(addLinkBtn);
+
+          sectionsContainer.appendChild(secCard);
+        });
+      }
+
+      function buildLlmsTxt() {
+        var lines = [];
+        var name = siteNameEl.value.trim() || 'Your Site Name';
+        lines.push('# ' + name);
+
+        var summary = siteSummaryEl.value.trim();
+        if (summary) {
+          lines.push('');
+          summary.split(/\r?\n/).forEach(function (ln) {
+            var trimmed = ln.trim();
+            if (trimmed) {
+              lines.push('> ' + trimmed);
+            }
+          });
+        }
+
+        var details = siteDetailsEl.value.trim();
+        if (details) {
+          lines.push('');
+          lines.push(details);
+        }
+
+        state.sections.forEach(function (sec) {
+          var secTitle = sec.title.trim();
+          var validLinks = sec.links.filter(function (l) {
+            return l.title.trim() || l.url.trim();
+          });
+          if (!secTitle && validLinks.length === 0) {
+            return;
+          }
+          lines.push('');
+          lines.push('## ' + (secTitle || 'Links'));
+          lines.push('');
+          if (validLinks.length === 0) {
+            lines.push('- [Example Page](https://example.com/): Replace with your link');
+          } else {
+            validLinks.forEach(function (l) {
+              var t = l.title.trim() || 'Untitled Link';
+              var u = l.url.trim() || 'https://example.com/';
+              var d = l.description.trim();
+              lines.push(d ? '- [' + t + '](' + u + '): ' + d : '- [' + t + '](' + u + ')');
+            });
+          }
+        });
+
+        return lines.join('\n') + '\n';
+      }
+
+      function updateOutput() {
+        var text = buildLlmsTxt();
+        outputEl.value = text;
+        var lineCount = text.trim() ? text.trim().split('\n').length : 0;
+        var charCount = text.length;
+        var estTokens = Math.ceil(charCount / 4);
+        outputStatsEl.textContent = lineCount + ' lines \u2022 ' + charCount + ' chars \u2022 ~' + estTokens + ' tokens';
+      }
+
+      siteNameEl.addEventListener('input', updateOutput);
+      siteSummaryEl.addEventListener('input', updateOutput);
+      siteDetailsEl.addEventListener('input', updateOutput);
+
+      document.getElementById('btn-add-section').addEventListener('click', function () {
+        state.sections.push(createSectionObj('', [createLinkObj('', '', '')]));
+        renderSections();
+        updateOutput();
+      });
+
+      document.getElementById('btn-load-example').addEventListener('click', loadExampleData);
+      document.getElementById('btn-clear-form').addEventListener('click', clearFormData);
+
+      document.getElementById('btn-copy-output').addEventListener('click', function () {
+        copyText(outputEl.value, function (ok) {
+          showStatus(copyStatusEl, ok ? 'Copied llms.txt to clipboard.' : 'Copy failed. Select and copy manually.');
+        });
+      });
+
+      document.getElementById('btn-download-output').addEventListener('click', function () {
+        var blob = new Blob([outputEl.value], { type: 'text/markdown;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'llms.txt';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showStatus(copyStatusEl, 'Downloaded llms.txt.');
+      });
+
+      // Validator
+      var validatorInput = document.getElementById('validator-input');
+      var validatorResults = document.getElementById('validator-results');
+
+      document.getElementById('btn-send-validator').addEventListener('click', function () {
+        validatorInput.value = outputEl.value;
+        switchTab('validator');
+        runValidation();
+      });
+
+      document.getElementById('btn-val-from-gen').addEventListener('click', function () {
+        validatorInput.value = outputEl.value;
+        runValidation();
+      });
+
+      document.getElementById('btn-val-sample').addEventListener('click', function () {
+        validatorInput.value = [
+          '# Example Docs',
+          '',
+          '> Concise developer documentation for Example API and SDKs.',
+          '',
+          '## Getting Started',
+          '',
+          '- [Quickstart Guide](https://example.com/quickstart): Set up your first project in 5 minutes',
+          '- [Authentication](https://example.com/auth): API keys and OAuth tokens',
+          '',
+          '## Optional',
+          '',
+          '- [Changelog](https://example.com/changelog): Recent version updates'
+        ].join('\n');
+        runValidation();
+      });
+
+      document.getElementById('btn-val-clear').addEventListener('click', function () {
+        validatorInput.value = '';
+        validatorResults.innerHTML = '<p style="color: var(--muted); font-size: 0.92rem; margin-top: 0;">Paste an <code>llms.txt</code> file and click <strong>Validate llms.txt</strong>.</p>';
+      });
+
+      document.getElementById('btn-run-validate').addEventListener('click', runValidation);
+
+      function isValidHttpUrl(str) {
+        try {
+          var parsed = new URL(str);
+          return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function runValidation() {
+        var raw = validatorInput.value;
+        var errors = [];
+        var warnings = [];
+        var passes = [];
+
+        if (!raw || !raw.trim()) {
+          errors.push('Input is empty. Paste your llms.txt content to validate.');
+          renderValidationReport(errors, warnings, passes, { sections: 0, links: 0, tokens: 0 });
+          return;
+        }
+
+        var lines = raw.split(/\r?\n/);
+        var firstNonEmptyIdx = -1;
+        var h1Lines = [];
+        var h2Sections = [];
+        var currentH2 = null;
+        var blockquoteBeforeH2 = [];
+        var seenH2Titles = Object.create(null);
+        var seenUrls = Object.create(null);
+        var totalLinks = 0;
+        var linksWithoutDesc = 0;
+        var inCodeFence = false;
+
+        for (var i = 0; i < lines.length; i++) {
+          var lineNum = i + 1;
+          var line = lines[i];
+          var trimmed = line.trim();
+
+          if (/^```/.test(trimmed)) {
+            inCodeFence = !inCodeFence;
+            continue;
+          }
+          if (inCodeFence || !trimmed) {
+            continue;
+          }
+
+          if (firstNonEmptyIdx === -1) {
+            firstNonEmptyIdx = i;
+          }
+
+          // Check H1
+          var h1Match = trimmed.match(/^#\s+(.+)$/);
+          if (h1Match) {
+            h1Lines.push({ line: lineNum, text: h1Match[1].trim(), idx: i });
+            continue;
+          }
+          if (/^#$/.test(trimmed)) {
+            errors.push('Line ' + lineNum + ': Empty H1 heading (`#`). Provide a site or project title.');
+            continue;
+          }
+
+          // Check H2
+          var h2Match = trimmed.match(/^##\s+(.+)$/);
+          if (h2Match) {
+            var h2Title = h2Match[1].trim();
+            var key = h2Title.toLowerCase();
+            if (seenH2Titles[key]) {
+              warnings.push('Line ' + lineNum + ': Duplicate H2 section "' + h2Title + '".');
+            }
+            seenH2Titles[key] = true;
+            currentH2 = { line: lineNum, title: h2Title, linkCount: 0 };
+            h2Sections.push(currentH2);
+            continue;
+          }
+          if (/^##$/.test(trimmed)) {
+            errors.push('Line ' + lineNum + ': Empty H2 heading (`##`). Provide a section name.');
+            continue;
+          }
+
+          // Check H3+
+          if (/^#{3,6}\s+/.test(trimmed)) {
+            warnings.push('Line ' + lineNum + ': Heading level H3 or deeper found. The llms.txt spec recommends H2 (`##`) sections for file lists.');
+            continue;
+          }
+
+          // Check Blockquote
+          var bqMatch = trimmed.match(/^>\s*(.*)$/);
+          if (bqMatch) {
+            if (!currentH2) {
+              blockquoteBeforeH2.push({ line: lineNum, text: bqMatch[1].trim() });
+            }
+            continue;
+          }
+
+          // Check list items / Markdown links
+          if (/^[-*]\s+/.test(trimmed)) {
+            var linkMatch = trimmed.match(/^[-*]\s+\[([^\]]*)\]\(([^)]*)\)(?:\s*:\s*(.*))?$/);
+            if (!linkMatch) {
+              if (currentH2) {
+                errors.push('Line ' + lineNum + ': List item under "## ' + currentH2.title + '" does not match Markdown link format `- [Title](URL): Description`.');
+              } else {
+                warnings.push('Line ' + lineNum + ': List item outside an H2 section does not use standard Markdown link format.');
+              }
+              continue;
+            }
+
+            var lTitle = linkMatch[1].trim();
+            var lUrl = linkMatch[2].trim();
+            var lDesc = linkMatch[3] ? linkMatch[3].trim() : '';
+
+            if (!lTitle) {
+              errors.push('Line ' + lineNum + ': Markdown link has an empty title `[](' + lUrl + ')`.');
+            }
+
+            if (!lUrl) {
+              errors.push('Line ' + lineNum + ': Markdown link "' + (lTitle || 'untitled') + '" has an empty URL.');
+            } else if (/\s/.test(lUrl)) {
+              errors.push('Line ' + lineNum + ': URL "' + lUrl + '" contains spaces. Encode spaces as `%20`.');
+            } else if (lUrl.charAt(0) === '/') {
+              warnings.push('Line ' + lineNum + ': Relative URL "' + lUrl + '" detected. Absolute `https://` URLs are strongly recommended for AI crawlers.');
+            } else if (!isValidHttpUrl(lUrl)) {
+              errors.push('Line ' + lineNum + ': Invalid URL "' + lUrl + '". Use a valid `https://` or `http://` URL.');
+            } else if (lUrl.indexOf('http://') === 0) {
+              warnings.push('Line ' + lineNum + ': URL "' + lUrl + '" uses `http://` instead of `https://`.');
+            }
+
+            if (lUrl) {
+              if (seenUrls[lUrl]) {
+                warnings.push('Line ' + lineNum + ': Duplicate URL "' + lUrl + '" (first seen on line ' + seenUrls[lUrl] + ').');
+              } else {
+                seenUrls[lUrl] = lineNum;
+              }
+            }
+
+            if (!lDesc) {
+              linksWithoutDesc += 1;
+            }
+
+            totalLinks += 1;
+            if (currentH2) {
+              currentH2.linkCount += 1;
+            } else {
+              warnings.push('Line ' + lineNum + ': Markdown link "' + lTitle + '" appears before any H2 (`##`) section.');
+            }
+            continue;
+          }
+
+          // Bare URL detection outside markdown link syntax
+          if (/https?:\/\/\S+/.test(trimmed) && !/\[[^\]]+\]\(https?:\/\/[^)]+\)/.test(trimmed)) {
+            warnings.push('Line ' + lineNum + ': Bare URL detected. Wrap links as `- [Title](URL): Description` for proper parsing.');
+          }
+        }
+
+        // Evaluate H1 rules
+        if (h1Lines.length === 0) {
+          errors.push('Missing required H1 heading (`# Site Name`). Every llms.txt file must start with an H1.');
+        } else {
+          if (h1Lines.length > 1) {
+            errors.push('Multiple H1 headings found (' + h1Lines.length + '). Use only one `# H1` for the site name.');
+          }
+          if (h1Lines[0].idx !== firstNonEmptyIdx) {
+            warnings.push('Line ' + h1Lines[0].line + ': H1 heading should be the very first non-empty line of the file.');
+          } else if (h1Lines.length === 1) {
+            passes.push('Valid single H1 title found at top: "' + h1Lines[0].text + '".');
+          }
+        }
+
+        // Evaluate Blockquote summary
+        if (blockquoteBeforeH2.length === 0) {
+          warnings.push('Missing blockquote summary (`> ...`) after the H1 heading. Recommended for quick LLM context.');
+        } else {
+          var nonEmptyBq = blockquoteBeforeH2.filter(function (b) { return b.text.length > 0; });
+          if (nonEmptyBq.length === 0) {
+            warnings.push('Blockquote summary (`>`) is empty. Add a concise description of your site.');
+          } else {
+            passes.push('Blockquote summary present (' + nonEmptyBq.length + ' line' + (nonEmptyBq.length > 1 ? 's' : '') + ').');
+          }
+        }
+
+        // Evaluate H2 sections
+        if (h2Sections.length === 0) {
+          warnings.push('No H2 (`##`) sections found. Add at least one H2 section containing Markdown links.');
+        } else {
+          passes.push('Found ' + h2Sections.length + ' H2 section' + (h2Sections.length > 1 ? 's' : '') + '.');
+          h2Sections.forEach(function (sec) {
+            if (sec.linkCount === 0) {
+              warnings.push('Line ' + sec.line + ': Section "## ' + sec.title + '" has no Markdown links.');
+            }
+          });
+        }
+
+        // Evaluate Links
+        if (totalLinks === 0) {
+          warnings.push('No Markdown links (`- [Title](URL)`) found in the file.');
+        } else {
+          passes.push('Parsed ' + totalLinks + ' Markdown link' + (totalLinks > 1 ? 's' : '') + '.');
+          if (linksWithoutDesc > 0) {
+            warnings.push(linksWithoutDesc + ' link' + (linksWithoutDesc > 1 ? 's are' : ' is') + ' missing an optional `: Description`. Adding brief descriptions improves AI retrieval.');
+          }
+        }
+
+        renderValidationReport(errors, warnings, passes, {
+          sections: h2Sections.length,
+          links: totalLinks,
+          tokens: Math.ceil(raw.length / 4)
+        });
+      }
+
+      function renderValidationReport(errors, warnings, passes, stats) {
+        validatorResults.innerHTML = '';
+
+        var summaryBox = document.createElement('div');
+        var statusClass = errors.length > 0 ? 'invalid' : (warnings.length > 0 ? 'warn' : 'valid');
+        var statusTitle = errors.length > 0
+          ? 'Invalid llms.txt (' + errors.length + ' error' + (errors.length > 1 ? 's' : '') + ')'
+          : (warnings.length > 0
+            ? 'Valid with ' + warnings.length + ' warning' + (warnings.length > 1 ? 's' : '')
+            : 'Valid llms.txt — All checks passed');
+
+        summaryBox.className = 'val-summary ' + statusClass;
+
+        var titleStrong = document.createElement('strong');
+        titleStrong.textContent = statusTitle;
+
+        var statWrap = document.createElement('div');
+        statWrap.className = 'val-stats';
+        statWrap.textContent = stats.sections + ' sections \u2022 ' + stats.links + ' links \u2022 ~' + stats.tokens + ' tokens';
+
+        summaryBox.appendChild(titleStrong);
+        summaryBox.appendChild(statWrap);
+        validatorResults.appendChild(summaryBox);
+
+        var list = document.createElement('ul');
+        list.className = 'val-list';
+
+        function appendItems(arr, type, label) {
+          arr.forEach(function (msg) {
+            var li = document.createElement('li');
+            li.className = 'val-item ' + type;
+            var tag = document.createElement('span');
+            tag.className = 'val-tag';
+            tag.textContent = label;
+            li.appendChild(tag);
+            li.appendChild(document.createTextNode(msg));
+            list.appendChild(li);
+          });
+        }
+
+        appendItems(errors, 'err', 'Error');
+        appendItems(warnings, 'warn', 'Warning');
+        appendItems(passes, 'pass', 'Pass');
+
+        validatorResults.appendChild(list);
+      }
+
+      // Embed Copy with clamped height
+      var embedHeightEl = document.getElementById('embed-height');
+      var embedStatusEl = document.getElementById('embed-status');
+
+      embedHeightEl.addEventListener('change', function () {
+        embedHeightEl.value = clamp(embedHeightEl.value, 400, 2000, 850);
+      });
+
+      document.getElementById('btn-embed-copy').addEventListener('click', function () {
+        var h = clamp(embedHeightEl.value, 400, 2000, 850);
+        embedHeightEl.value = h;
+        var code = '<iframe src="' + PAGE_URL + '" width="100%" height="' + h + '" style="border:1px solid #cbd5e1;border-radius:10px;" title="llms.txt Generator &amp; Validator" loading="lazy"></iframe><p style="font-size:13px;margin-top:6px;">Powered by <a href="' + PAGE_URL + '" target="_blank" rel="noopener">llms.txt Generator &amp; Validator — FreeOpenSourceTools.com</a></p>';
+        copyText(code, function (ok) {
+          showStatus(embedStatusEl, ok ? 'Embed iframe code copied to clipboard.' : 'Could not copy automatically.');
+        });
+      });
+
+      // Initialize with example
+      loadExampleData();
+    })();
+  </script>
+</body>
+</html>
